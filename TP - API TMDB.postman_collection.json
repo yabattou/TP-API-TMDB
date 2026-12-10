@@ -1,0 +1,616 @@
+{
+  "info": {
+    "_postman_id": "c8d24b86-fa99-4fa6-a3fa-ac45d1efe576",
+    "name": "TP - API TMDB",
+    "description": "TP utilisation d’une API TMDB v3. Configurer api_key localement avant exécution. Exécuter les requêtes dans l’ordre. Exercice 7 : publier la documentation Postman et vérifier son URL publique. Ne jamais publier la clé API.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "60821583",
+    "_collection_link": "https://go.postman.co/collection/60821583-c8d24b86-fa99-4fa6-a3fa-ac45d1efe576?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "5 - Les 30 films populaires",
+      "item": [
+        {
+          "name": "Page 1 - 20 films",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if(pm.response.code===200) pm.collectionVariables.set(\"popular_first\",JSON.stringify(pm.response.json().results));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/movie/popular?api_key={{api_key}}&language=fr-FR&page=1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "movie",
+                "popular"
+              ],
+              "query": [
+                {
+                  "key": "api_key",
+                  "value": "{{api_key}}"
+                },
+                {
+                  "key": "language",
+                  "value": "fr-FR"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Première page du classement."
+          },
+          "response": []
+        },
+        {
+          "name": "Page 2 - 10 films supplémentaires",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if(pm.response.code===200){const a=JSON.parse(pm.collectionVariables.get(\"popular_first\")||\"[]\"); const top=a.concat(pm.response.json().results).slice(0,30); console.log(\"Top 30 populaires\",top.map(x=>({titre:x.title,popularite:x.popularity})));}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/movie/popular?api_key={{api_key}}&language=fr-FR&page=2",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "movie",
+                "popular"
+              ],
+              "query": [
+                {
+                  "key": "api_key",
+                  "value": "{{api_key}}"
+                },
+                {
+                  "key": "language",
+                  "value": "fr-FR"
+                },
+                {
+                  "key": "page",
+                  "value": "2"
+                }
+              ]
+            },
+            "description": "Combine les 20 premiers et les 10 suivants ; résultat dans la console Postman."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "6 - Comparaison des notes",
+      "item": [
+        {
+          "name": "6.1 - Liste des films et IDs",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if(pm.response.code===200){const cast=pm.response.json().cast; console.log(\"IDs\",cast.map(x=>({id:x.id,titre:x.title}))); pm.collectionVariables.set(\"notes\", \"[]\");}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/person/{{person_id}}/movie_credits?api_key={{api_key}}&language=fr-FR",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "person",
+                "{{person_id}}",
+                "movie_credits"
+              ],
+              "query": [
+                {
+                  "key": "api_key",
+                  "value": "{{api_key}}"
+                },
+                {
+                  "key": "language",
+                  "value": "fr-FR"
+                }
+              ]
+            },
+            "description": "Liste des identifiants et classement des cinq films sélectionnés parmi les rôles de Leonardo DiCaprio."
+          },
+          "response": []
+        },
+        {
+          "name": "6.2 - Inception",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if(pm.response.code===200){const x=pm.response.json();let n=JSON.parse(pm.collectionVariables.get(\"notes\")||\"[]\").filter(y=>y.id!==x.id); n.push({id:x.id,titre:x.title,note:x.vote_average,popularite:x.popularity}); n.sort((a,b)=>b.note-a.note); pm.collectionVariables.set(\"notes\",JSON.stringify(n)); console.log(\"Top 3 des films comparés\",n.slice(0,3));}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/movie/27205?api_key={{api_key}}&language=fr-FR",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "movie",
+                "27205"
+              ],
+              "query": [
+                {
+                  "key": "api_key",
+                  "value": "{{api_key}}"
+                },
+                {
+                  "key": "language",
+                  "value": "fr-FR"
+                }
+              ]
+            },
+            "description": "Détails du film : vote_average (note TMDB), popularity (popularité) et vote_count (nombre de votes)."
+          },
+          "response": []
+        },
+        {
+          "name": "6.2 - Shutter Island",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if(pm.response.code===200){const x=pm.response.json();let n=JSON.parse(pm.collectionVariables.get(\"notes\")||\"[]\").filter(y=>y.id!==x.id); n.push({id:x.id,titre:x.title,note:x.vote_average,popularite:x.popularity}); n.sort((a,b)=>b.note-a.note); pm.collectionVariables.set(\"notes\",JSON.stringify(n)); console.log(\"Top 3 des films comparés\",n.slice(0,3));}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/movie/11324?api_key={{api_key}}&language=fr-FR",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "movie",
+                "11324"
+              ],
+              "query": [
+                {
+                  "key": "api_key",
+                  "value": "{{api_key}}"
+                },
+                {
+                  "key": "language",
+                  "value": "fr-FR"
+                }
+              ]
+            },
+            "description": "Détails du film : vote_average (note TMDB), popularity (popularité) et vote_count (nombre de votes)."
+          },
+          "response": []
+        },
+        {
+          "name": "6.2 - The Departed",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if(pm.response.code===200){const x=pm.response.json();let n=JSON.parse(pm.collectionVariables.get(\"notes\")||\"[]\").filter(y=>y.id!==x.id); n.push({id:x.id,titre:x.title,note:x.vote_average,popularite:x.popularity}); n.sort((a,b)=>b.note-a.note); pm.collectionVariables.set(\"notes\",JSON.stringify(n)); console.log(\"Top 3 des films comparés\",n.slice(0,3));}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/movie/1422?api_key={{api_key}}&language=fr-FR",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "movie",
+                "1422"
+              ],
+              "query": [
+                {
+                  "key": "api_key",
+                  "value": "{{api_key}}"
+                },
+                {
+                  "key": "language",
+                  "value": "fr-FR"
+                }
+              ]
+            },
+            "description": "Détails du film : vote_average (note TMDB), popularity (popularité) et vote_count (nombre de votes)."
+          },
+          "response": []
+        },
+        {
+          "name": "6.2 - Django Unchained",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if(pm.response.code===200){const x=pm.response.json();let n=JSON.parse(pm.collectionVariables.get(\"notes\")||\"[]\").filter(y=>y.id!==x.id); n.push({id:x.id,titre:x.title,note:x.vote_average,popularite:x.popularity}); n.sort((a,b)=>b.note-a.note); pm.collectionVariables.set(\"notes\",JSON.stringify(n)); console.log(\"Top 3 des films comparés\",n.slice(0,3));}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/movie/68718?api_key={{api_key}}&language=fr-FR",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "movie",
+                "68718"
+              ],
+              "query": [
+                {
+                  "key": "api_key",
+                  "value": "{{api_key}}"
+                },
+                {
+                  "key": "language",
+                  "value": "fr-FR"
+                }
+              ]
+            },
+            "description": "Détails du film : vote_average (note TMDB), popularity (popularité) et vote_count (nombre de votes)."
+          },
+          "response": []
+        },
+        {
+          "name": "6.2 - The Wolf of Wall Street",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if(pm.response.code===200){const x=pm.response.json();let n=JSON.parse(pm.collectionVariables.get(\"notes\")||\"[]\").filter(y=>y.id!==x.id); n.push({id:x.id,titre:x.title,note:x.vote_average,popularite:x.popularity}); n.sort((a,b)=>b.note-a.note); pm.collectionVariables.set(\"notes\",JSON.stringify(n)); console.log(\"Top 3 des films comparés\",n.slice(0,3));}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/movie/106646?api_key={{api_key}}&language=fr-FR",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "movie",
+                "106646"
+              ],
+              "query": [
+                {
+                  "key": "api_key",
+                  "value": "{{api_key}}"
+                },
+                {
+                  "key": "language",
+                  "value": "fr-FR"
+                }
+              ]
+            },
+            "description": "Détails du film : vote_average (note TMDB), popularity (popularité) et vote_count (nombre de votes)."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "1.1 - Recherche Inception",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/search/movie?api_key={{api_key}}&language=fr-FR&query=Inception",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "search",
+            "movie"
+          ],
+          "query": [
+            {
+              "key": "api_key",
+              "value": "{{api_key}}"
+            },
+            {
+              "key": "language",
+              "value": "fr-FR"
+            },
+            {
+              "key": "query",
+              "value": "Inception"
+            }
+          ]
+        },
+        "description": "Recherche par titre. Le champ results contient les films correspondants."
+      },
+      "response": []
+    },
+    {
+      "name": "1.2 - Filtres multiples",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200) { const r=pm.response.json().results; if(r.length) pm.collectionVariables.set(\"movie_id\",r[0].id); }"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/discover/movie?api_key={{api_key}}&language=fr-FR&primary_release_year=2010&vote_average.gte=7&vote_count.gte=100&sort_by=vote_average.desc",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "discover",
+            "movie"
+          ],
+          "query": [
+            {
+              "key": "api_key",
+              "value": "{{api_key}}"
+            },
+            {
+              "key": "language",
+              "value": "fr-FR"
+            },
+            {
+              "key": "primary_release_year",
+              "value": "2010"
+            },
+            {
+              "key": "vote_average.gte",
+              "value": "7"
+            },
+            {
+              "key": "vote_count.gte",
+              "value": "100"
+            },
+            {
+              "key": "sort_by",
+              "value": "vote_average.desc"
+            }
+          ]
+        },
+        "description": "Films de 2010, note minimale 7, au moins 100 votes, tri décroissant."
+      },
+      "response": []
+    },
+    {
+      "name": "2 - Détails du film",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/movie/{{movie_id}}?api_key={{api_key}}&language=fr-FR&append_to_response=credits",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "movie",
+            "{{movie_id}}"
+          ],
+          "query": [
+            {
+              "key": "api_key",
+              "value": "{{api_key}}"
+            },
+            {
+              "key": "language",
+              "value": "fr-FR"
+            },
+            {
+              "key": "append_to_response",
+              "value": "credits"
+            }
+          ]
+        },
+        "description": "Détails du premier film de l’exercice 1.2, avec acteurs dans credits.cast."
+      },
+      "response": []
+    },
+    {
+      "name": "3 - Recherche Leonardo DiCaprio",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200) { const r=pm.response.json().results.find(x=>x.name===\"Leonardo DiCaprio\"); if(r) pm.collectionVariables.set(\"person_id\",r.id); }"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/search/person?api_key={{api_key}}&language=fr-FR&query=Leonardo DiCaprio",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "search",
+            "person"
+          ],
+          "query": [
+            {
+              "key": "api_key",
+              "value": "{{api_key}}"
+            },
+            {
+              "key": "language",
+              "value": "fr-FR"
+            },
+            {
+              "key": "query",
+              "value": "Leonardo DiCaprio"
+            }
+          ]
+        },
+        "description": "Recherche de personne et récupération de son identifiant TMDB."
+      },
+      "response": []
+    },
+    {
+      "name": "4 - Filmographie",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/person/{{person_id}}/movie_credits?api_key={{api_key}}&language=fr-FR",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "person",
+            "{{person_id}}",
+            "movie_credits"
+          ],
+          "query": [
+            {
+              "key": "api_key",
+              "value": "{{api_key}}"
+            },
+            {
+              "key": "language",
+              "value": "fr-FR"
+            }
+          ]
+        },
+        "description": "Filmographie : cast pour les rôles et crew pour les autres contributions."
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "https://api.themoviedb.org/3"
+    },
+    {
+      "key": "api_key",
+      "value": ""
+    },
+    {
+      "key": "movie_id",
+      "value": "27205"
+    },
+    {
+      "key": "person_id",
+      "value": "6193"
+    },
+    {
+      "key": "popular_first",
+      "value": ""
+    },
+    {
+      "key": "notes",
+      "value": ""
+    }
+  ]
+}
